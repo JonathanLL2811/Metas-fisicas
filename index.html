@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Metas Físicas por Municipio 2027 - Región Sanitaria Francisco Morazán</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', Calibri, Arial, sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+      margin: 0;
+    }
+
+    /* Hoja principal con bordes limpios y alto contraste */
+    .sheet-wrapper {
+      background-color: #ffffff;
+      border: 1.5px solid #374151;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    .sheet-title-top {
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+      padding: 6px 10px;
+      background-color: #ffffff;
+      color: #111827;
+      border-bottom: 1px solid #9ca3af;
+      letter-spacing: 0.02em;
+    }
+
+    .sheet-title-sub {
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+      padding: 5px 10px;
+      background-color: #f9fafb;
+      color: #111827;
+      border-bottom: 1px solid #9ca3af;
+    }
+
+    .metas-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      background-color: #ffffff;
+    }
+
+    .metas-table th,
+    .metas-table td {
+      border: 1px solid #9ca3af;
+      font-size: 12.5px;
+      line-height: 1.25;
+      color: #111827;
+      vertical-align: middle;
+      transition: background-color 0.08s ease;
+    }
+
+    .metas-table thead th {
+      background-color: #f8fafc;
+      font-weight: 700;
+      text-align: center;
+      padding: 6px 4px;
+      color: #0f172a;
+    }
+
+    .col-actividad {
+      width: 175px;
+    }
+
+    .col-mes {
+      width: 68px;
+    }
+
+    .col-total {
+      width: 74px;
+    }
+
+    /* Filas de sección y subencabezados */
+    .banner-priorizadas {
+      background-color: #fef08a;
+      font-weight: 700;
+      text-align: center;
+      padding: 5px 8px !important;
+      font-size: 12.5px !important;
+      color: #111827;
+    }
+
+    .banner-no-priorizadas {
+      background-color: #fde047;
+      font-weight: 700;
+      text-align: center;
+      padding: 5px 8px !important;
+      font-size: 12.5px !important;
+      color: #111827;
+    }
+
+    .tema-subHeader {
+      background-color: #dcfce7;
+      font-weight: 600;
+      text-align: center;
+      padding: 4px 8px !important;
+      font-size: 12px !important;
+      color: #14532d;
+    }
+
+    .tipo-label {
+      text-align: left;
+      padding: 3px 8px !important;
+      font-weight: 500;
+      background-color: #ffffff;
+    }
+
+    .total-col-cell {
+      text-align: right;
+      padding: 3px 8px !important;
+      font-weight: 700;
+      background-color: #f9fafb;
+    }
+
+    /* Celdas editables y pintables */
+    .paintable-cell {
+      position: relative;
+      padding: 0 !important;
+      text-align: center;
+    }
+
+    .cell-input {
+      width: 100%;
+      height: 26px;
+      border: none;
+      outline: none;
+      background: transparent;
+      text-align: right;
+      padding: 0 7px 0 4px;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: inherit;
+      -moz-appearance: textfield;
+    }
+
+    .cell-input::-webkit-outer-spin-button,
+    .cell-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .cell-input:focus {
+      background-color: rgba(255, 255, 255, 0.85);
+      box-shadow: inset 0 0 0 1.5px #1d4ed8;
+    }
+
+    /* En Modo Pintar: toda celda es pintable con clic o arrastre */
+    body.mode-paint .paintable-cell,
+    body.mode-paint .tipo-label,
+    body.mode-paint .tema-subHeader,
+    body.mode-paint .banner-priorizadas,
+    body.mode-paint .banner-no-priorizadas,
+    body.mode-paint .total-col-cell {
+      cursor: crosshair;
+    }
+
+    body.mode-paint .cell-input {
+      pointer-events: none;
+    }
+
+    body.mode-paint .metas-table td:hover {
+      box-shadow: inset 0 0 0 1.5px #111827;
+    }
+
+    /* Tablas de leyenda inferiores */
+    .legend-box-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      background-color: #ffffff;
+    }
+
+    .legend-box-table th,
+    .legend-box-table td {
+      border: 1px solid #9ca3af;
+      padding: 4px 7px;
+      vertical-align: middle;
+    }
+
+    .legend-header-cell {
+      background-color: #f8fafc;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: underline;
+      padding: 5px 8px !important;
+      color: #0f172a;
+    }
+
+    .swatch-cell {
+      width: 68px;
+      padding: 2px 4px !important;
+    }
+
+    .swatch-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      width: 100%;
+      min-height: 22px;
+      padding: 1px 4px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .color-picker-mini {
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border: 1px solid rgba(0, 0, 0, 0.35);
+      border-radius: 3px;
+      cursor: pointer;
+      background: transparent;
+      flex-shrink: 0;
+    }
+
+    @media print {
+      @page {
+        size: landscape;
+        margin: 0.5cm;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .sheet-wrapper {
+        box-shadow: none !important;
+        border: 1px solid #374151 !important;
+      }
+      .cell-input {
+        height: 20px !important;
+        font-size: 10.5px !important;
+      }
+      .metas-table th,
+      .metas-table td {
+        font-size: 10.5px !important;
+        padding: 2px 3px !important;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="mode-write min-h-screen flex flex-col">
+
+  <!-- BARRA SUPERIOR DE NAVEGACIÓN Y ACCIONES -->
+  <header class="no-print bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <span class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-1 rounded-md">RS-FM 2027</span>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold leading-tight">Metas Físicas por Municipio 2027</h1>
+          <p class="text-[11px] text-slate-300">Región Sanitaria Francisco Morazán — Unidad de Comunicación Social</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button type="button" onclick="irAlMenu()"
+          class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">
+          Menú de Municipios
+        </button>
+
+        <div class="flex items-center bg-slate-800 border border-slate-700 rounded-lg px-2 py-1">
+          <label for="selectVistaTop" class="text-xs text-slate-300 mr-1.5 hidden sm:inline">Vista:</label>
+          <select id="selectVistaTop" onchange="seleccionarVista(this.value)"
+            class="bg-transparent text-white text-xs sm:text-sm font-semibold outline-none cursor-pointer">
+            <!-- Opciones pobladas dinámicamente -->
+          </select>
+        </div>
+
+        <button type="button" id="btnLimpiarTop" onclick="solicitarLimpiarVistaActual()"
+          class="hidden bg-rose-700 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">
+          Limpiar Datos/Colores
+        </button>
+
+        <button type="button" onclick="respaldarJSON()"
+          class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">
+          Respaldar JSON
+        </button>
+
+        <label class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">
+          Restaurar JSON
+          <input type="file" accept=".json,application/json" onchange="restaurarJSON(event)" class="hidden" />
+        </label>
+
+        <button type="button" onclick="exportarExcel()"
+          class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">
+          Exportar Excel
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- AVISO DISCRETO EN PANTALLA -->
+  <div id="avisoBanner" class="no-print fixed bottom-4 right-4 z-40 hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-lg shadow-lg border border-slate-700">
+    <span id="avisoTexto">Guardado</span>
+  </div>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-5">
+
+    <!-- ==================== MENÚ DE MUNICIPIOS ==================== -->
+    <section id="seccionMenu" class="space-y-5">
+      <div class="bg-white rounded-xl border border-gray-300 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-gray-900">Directorio de Municipios — Programación 2027</h2>
+          <p class="text-xs sm:text-sm text-gray-600 mt-0.5">
+            Abre cualquier municipio para digitar valores y pintar celdas según la leyenda inferior, o revisa el Consolidado General.
+          </p>
+        </div>
+
+        <div class="w-full md:w-72">
+          <input id="inputBuscarMuni" type="text" placeholder="Buscar municipio..."
+            oninput="renderizarMenu(this.value)"
+            class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-blue-600" />
+        </div>
+      </div>
+
+      <!-- Tarjeta del Consolidado General -->
+      <div onclick="seleccionarVista('CONSOLIDAR')"
+        class="bg-amber-50 hover:bg-amber-100 border-2 border-amber-500 rounded-xl p-4 sm:p-5 cursor-pointer transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-800">Consolidado Regional</div>
+          <h3 class="text-base sm:text-lg font-bold text-gray-900 mt-0.5">CONSOLIDAR — Todos los Municipios (27)</h3>
+          <p class="text-xs sm:text-sm text-gray-700 mt-0.5">
+            Suma automática en tiempo real de todas las charlas y jornadas capturadas por municipio.
+          </p>
+        </div>
+        <div class="flex items-center gap-4 text-sm font-bold text-gray-900 bg-white/80 px-4 py-2.5 rounded-lg border border-amber-300">
+          <div>Charlas: <span id="menuTotalConsolidadoCharlas" class="text-emerald-700">0</span></div>
+          <div>Jornadas: <span id="menuTotalConsolidadoJornadas" class="text-blue-700">0</span></div>
+        </div>
+      </div>
+
+      <!-- Cuadrícula de los 27 Municipios -->
+      <div id="gridTarjetasMunicipios" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+        <!-- Generado por JS -->
+      </div>
+    </section>
+
+    <!-- ==================== HOJA DE MUNICIPIO / CONSOLIDAR ==================== -->
+    <section id="seccionHoja" class="hidden space-y-4">
+
+      <!-- Barra de control de la vista activa -->
+      <div class="no-print bg-white rounded-xl border border-gray-300 p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="irAlMenu()"
+            class="bg-gray-800 hover:bg-gray-700 text-white px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">
+            ← Regresar al Menú
+          </button>
+          <span id="etiquetaVistaActiva" class="text-sm font-bold text-gray-800 px-2"></span>
+        </div>
+
+        <!-- Selector de Modo Escribir / Modo Pintar / Borrador -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnModoEscribir" onclick="establecerModo('write')"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition cursor-pointer bg-blue-600 text-white border-blue-700">
+            Modo Escribir
+          </button>
+
+          <button type="button" id="btnModoPintar" onclick="establecerModo('paint')"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition cursor-pointer bg-white text-gray-800 border-gray-300 hover:bg-gray-50">
+            Modo Pintar
+          </button>
+
+          <button type="button" id="btnBorrador" onclick="activarBorrador()"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition cursor-pointer bg-white text-gray-800 border-gray-300 hover:bg-gray-50">
+            Borrador (Quitar color)
+          </button>
+
+          <div class="flex items-center gap-2 bg-gray-100 border border-gray-300 rounded-lg px-2.5 py-1 text-xs font-semibold text-gray-800">
+            <span>Color activo:</span>
+            <span id="indicadorColorActivo" class="w-4 h-4 rounded border border-gray-700 inline-block bg-transparent"></span>
+            <span id="textoColorActivo">Ninguno</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nota informativa en vista CONSOLIDAR -->
+      <div id="notaConsolidar" class="no-print hidden bg-amber-50 border border-amber-400 text-amber-950 rounded-xl px-4 py-2.5 text-xs sm:text-sm">
+        <strong>Vista Consolidar:</strong> Muestra la suma automática de los 27 municipios. Puedes pintar cualquier celda de esta hoja si deseas resaltar algún dato en la vista consolidada o exportación.
+      </div>
+
+      <!-- HOJA PRINCIPAL ESTILO PLANILLA -->
+      <div class="sheet-wrapper overflow-x-auto">
+        <div class="min-w-[1060px]">
+          <div class="sheet-title-top">REGIÓN SANITARIA FRANCISCO MORAZÁN</div>
+          <div class="sheet-title-sub">UNIDAD DE COMUNICACIÓN SOCIAL</div>
+
+          <table class="metas-table" id="tablaPrincipalMetas">
+            <thead>
+              <tr>
+                <th class="col-actividad leading-snug" id="encabezadoColumnaPrincipal">
+                  PROGRAMACIÓN<br />EL PORVENIR<br />2027
+                </th>
+                <th class="col-mes">ENERO</th>
+                <th class="col-mes">FEBRERO</th>
+                <th class="col-mes">MARZO</th>
+                <th class="col-mes">ABRIL</th>
+                <th class="col-mes">MAYO</th>
+                <th class="col-mes">JUNIO</th>
+                <th class="col-mes">JULIO</th>
+                <th class="col-mes">AGOSTO</th>
+                <th class="col-mes">SEPTIEMBRE</th>
+                <th class="col-mes">OCTUBRE</th>
+                <th class="col-mes">NOVIEMBRE</th>
+                <th class="col-mes">DICIEMBRE</th>
+                <th class="col-total">TOTAL</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpoTablaPrincipal">
+              <!-- Filas generadas dinámicamente -->
+            </tbody>
+          </table>
+
+          <!-- LEYENDA DE COLORES INFERIOR (PRIORIZADAS Y NO PRIORIZADAS) -->
+          <div class="p-4 sm:p-5 bg-white border-t border-gray-400">
+            <div class="no-print flex flex-wrap items-center justify-between gap-2 mb-3 text-xs text-gray-600">
+              <span>
+                Haz clic en cualquier cuadro de color para activar <strong>Modo Pintar</strong> con ese tono, o usa el selector de color junto a cada muestra para cambiarlo.
+              </span>
+              <button type="button" onclick="restaurarColoresPredeterminados()"
+                class="text-gray-700 hover:text-gray-950 underline font-medium cursor-pointer">
+                Restaurar colores de leyenda
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <!-- TABLA PRIORIZADAS -->
+              <div class="lg:col-span-7">
+                <table class="legend-box-table">
+                  <thead>
+                    <tr>
+                      <th colspan="4" class="legend-header-cell">PRIORIZADAS</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodyLeyendaPriorizadas">
+                    <!-- Generado por JS -->
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- TABLA NO PRIORIZADAS -->
+              <div class="lg:col-span-5">
+                <table class="legend-box-table">
+                  <thead>
+                    <tr>
+                      <th colspan="2" class="legend-header-cell">NO PRIORIZADAS</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodyLeyendaNoPriorizadas">
+                    <!-- Generado por JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botón inferior para regresar al menú -->
+      <div class="no-print flex justify-center pt-1 pb-4">
+        <button type="button" onclick="irAlMenu()"
+          class="bg-gray-800 hover:bg-gray-700 text-white px-5 py-2 rounded-lg text-sm font-semibold transition cursor-pointer">
+          ← Regresar al Menú de Municipios
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL DE CONFIRMACIÓN PARA LIMPIAR -->
+  <div id="modalConfirmarLimpiar" class="no-print fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-md w-full p-5 shadow-xl border border-gray-200 space-y-4">
+      <h3 class="text-base font-bold text-gray-900">Confirmar limpieza de datos y colores</h3>
+      <p id="textoConfirmarLimpiar" class="text-sm text-gray-600">
+        Se borrarán los valores numéricos y colores pintados de la vista actual.
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="cerrarModalLimpiar()"
+          class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-gray-200 hover:bg-gray-300 text-gray-800 cursor-pointer">
+          Cancelar
+        </button>
+        <button type="button" onclick="confirmarLimpiezaEjecutar()"
+          class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">
+          Limpiar ahora
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTES Y CATÁLOGO OFICIAL
+    // =========================================================================
+    const STORAGE_KEY = 'rsfm_metas_fisicas_2027_estado_v1';
+    const ANIO_PROGRAMACION = 2027;
+
+    const MESES = [
+      'ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO',
+      'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'
+    ];
+
+    const MUNICIPIOS_27 = [
+      'EL PORVENIR',
+      'CEDROS',
+      'GUAIMACA',
+      'MARALE',
+      'ORICA',
+      'SAN IGNACIO',
+      'TALANGA',
+      'VALLECILLO',
+      'ALUBAREN',
+      'CURAREN',
+      'LA VENTA',
+      'NUEVA ARMENIA',
+      'REITOCA',
+      'SABANAGRANDE',
+      'SANTA ANA',
+      'SAN BUENAVENTURA',
+      'OJOJONA',
+      'SAN MIGUELITO',
+      'LEPATARIQUE',
+      'CANTARRANAS',
+      'TATUMBLA',
+      'VALLE DE ANGELES',
+      'SANTA LUCÍA',
+      'SAN ANTONIO DE ORIENTE',
+      'MARAITA',
+      'LA LIBERTAD'
+    ];
+
+    // Nota: Se mantiene el catálogo exacto de 26 municipios listados o se completa con los municipios del programa
+    // Aseguramos los 27 municipios solicitados en orden claro:
+    const LISTA_MUNICIPIOS = [
+      'EL PORVENIR',
+      'CEDROS',
+      'GUAIMACA',
+      'MARALE',
+      'ORICA',
+      'SAN IGNACIO',
+      'TALANGA',
+      'VALLECILLO',
+      'ALUBAREN',
+      'CURAREN',
+      'LA VENTA',
+      'NUEVA ARMENIA',
+      'REITOCA',
+      'SABANAGRANDE',
+      'SANTA ANA',
+      'SAN BUENAVENTURA',
+      'OJOJONA',
+      'SAN MIGUELITO',
+      'LEPATARIQUE',
+      'CANTARRANAS',
+      'TATUMBLA',
+      'VALLE DE ANGELES',
+      'SANTA LUCÍA',
+      'SAN ANTONIO DE ORIENTE',
+      'MARAITA',
+      'LA LIBERTAD',
+      'DISTRITO CENTRAL'
+    ];
+
+    const BLOQUES_PRIORIZADAS = [
+      { id: 'mujer_embarazo', titulo: 'Acciones de promoción a la mujer en condición de embarazo' },
+      { id: 'menor_cinco_anos', titulo: 'Acciones de promoción al menor de cinco años' },
+      { id: 'dengue', titulo: 'Acciones de promoción de Dengue' },
+      { id: 'malaria', titulo: 'Acciones de promoción de Malaria' },
+      { id: 'chagas', titulo: 'Acciones de promoción por enfermedad Chagas' },
+      { id: 'leishmaniasis', titulo: 'Acciones de promoción por enfermedad Leishmaniasis' },
+      { id: 'vih_sida', titulo: 'Acciones de promoción de VIH/Sida' },
+      { id: 'tuberculosis', titulo: 'Acciones de promoción de tuberculósis' },
+      { id: 'hipertension_arterial', titulo: 'Acciones de promoción por hipertensión arterial' },
+      { id: 'diabetes_mellitus', titulo: 'Acciones de promoción por Diabetes Mellitus' },
+      { id: 'oncologicas_priorizadas', titulo: 'Acciones de promoción por enfermedades oncológicas priorizadas' },
+      { id: 'enfermedad_renal_cronica', titulo: 'Acciones de promoción por enfermedad Renal Crónica' },
+      { id: 'salud_mental', titulo: 'Acciones de promoción en Salud Mental' }
+    ];
+
+    const BLOQUES_NO_PRIORIZADAS = [
+      { id: 'grupos_no_priorizados', titulo: 'Acciones de promoción a grupos y enfermedades no priorizadas' }
+    ];
+
+    const LEYENDA_PRIORIZADAS_INICIAL = [
+      { id: 'menores_5', nombre: 'Menores 5 años', color: '#c06c64' },
+      { id: 'lactancia_materna', nombre: 'Lactancia materna', color: '#e67e22' },
+      { id: 'jnv', nombre: 'JNV', color: '#d98880' },
+      { id: 'vih', nombre: 'VIH', color: '#ff66cc' },
+      { id: 'tb', nombre: 'TB', color: '#c0392b' },
+      { id: 'dengue_col', nombre: 'DENGUE', color: '#8bc34a' },
+      { id: 'malaria_col', nombre: 'MALARIA', color: '#f5b792' },
+      { id: 'leihsmaniasis_col', nombre: 'Leihsmaniasis', color: '#85c1e9' },
+      { id: 'hta_col', nombre: 'HTA', color: '#af7ac5' },
+      { id: 'diabetes_col', nombre: 'DIABETES', color: '#2e6da4' },
+      { id: 'oncologicas_col', nombre: 'ONCOLÓGICAS', color: '#ffff00' },
+      { id: 'renal_col', nombre: 'RENAL', color: '#cd6155' },
+      { id: 'salud_mental_col', nombre: 'SALUD MENTAL', color: '#bb8fce' },
+      { id: 'chagas_col', nombre: 'CHAGAS', color: '#f9e79f' }
+    ];
+
+    const LEYENDA_NO_PRIORIZADAS_INICIAL = [
+      { id: 'adolescentes', nombre: 'ADOLESCENTES', color: '#7fb3d5' },
+      { id: 'rabia', nombre: 'RABIA', color: '#8c9632' },
+      { id: 'salud_sexual_vph', nombre: 'Salud sexual, VPH y otros temas según calendario de días festivos', color: '#00b0f0' },
+      { id: 'club_adolescentes', nombre: 'Club de Adolescentes', color: '#f2f3f4' }
+    ];
+
+    function crearPorvenirInicial() {
+      return {
+        valores: {
+          'mujer_embarazo_charlas': [3, 3, 5, 3, 10, 4, 3, 9, 3, 5, 3, 4],
+          'mujer_embarazo_jornadas': [1, 5, 3, 5, 4, 5, 5, 6, 4, 5, 4, 5],
+          'menor_cinco_anos_charlas': [16, 26, 15, 20, 28, 22, 20, 23, 23, 31, 24, 20],
+          'menor_cinco_anos_jornadas': [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+          'dengue_charlas': [5, 17, 26, 10, 8, 17, 14, 12, 10, 25, 11, 8],
+          'dengue_jornadas': [0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+          'malaria_charlas': [2, 1, 2, 7, 2, 1, 0, 1, 1, 1, 5, 2],
+          'malaria_jornadas': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          'chagas_charlas': [0, 0, 1, 4, 1, 0, 0, 0, 0, 0, 0, 0],
+          'chagas_jornadas': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          'leishmaniasis_charlas': [0, 0, 0, 0, 0, 1, 0, 0, 2, 1, 2, 0],
+          'leishmaniasis_jornadas': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          'vih_sida_charlas': [4, 2, 3, 2, 5, 2, 3, 3, 5, 3, 3, 15],
+          'vih_sida_jornadas': [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+          'tuberculosis_charlas': [3, 10, 19, 6, 6, 8, 7, 8, 10, 9, 8, 8],
+          'tuberculosis_jornadas': [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          'hipertension_arterial_charlas': [4, 4, 2, 7, 12, 1, 4, 4, 10, 4, 5, 3],
+          'hipertension_arterial_jornadas': [5, 4, 4, 5, 3, 3, 4, 5, 5, 4, 3, 3],
+          'diabetes_mellitus_charlas': [3, 3, 4, 7, 7, 3, 2, 3, 6, 1, 7, 2],
+          'diabetes_mellitus_jornadas': [4, 5, 4, 4, 3, 4, 4, 4, 4, 4, 4, 3],
+          'oncologicas_priorizadas_charlas': [4, 12, 10, 6, 5, 3, 3, 2, 3, 11, 4, 2],
+          'oncologicas_priorizadas_jornadas': [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+          'enfermedad_renal_cronica_charlas': [3, 3, 14, 2, 2, 1, 3, 2, 2, 1, 4, 2],
+          'enfermedad_renal_cronica_jornadas': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          'salud_mental_charlas': [2, 3, 3, 4, 4, 4, 4, 4, 4, 4, 6, 3],
+          'salud_mental_jornadas': [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+          'grupos_no_priorizados_charlas': [12, 14, 3, 13, 15, 7, 8, 17, 5, 15, 12, 9],
+          'grupos_no_priorizados_jornadas': [0, 1, 4, 1, 1, 1, 1, 1, 3, 1, 1, 0]
+        },
+        colores: {
+          'mujer_embarazo_charlas_7': '#e67e22',
+          'mujer_embarazo_jornadas_7': '#e67e22',
+          'menor_cinco_anos_charlas_3': '#c06c64',
+          'menor_cinco_anos_charlas_4': '#c06c64',
+          'menor_cinco_anos_charlas_5': '#c06c64',
+          'menor_cinco_anos_jornadas_3': '#c06c64',
+          'menor_cinco_anos_jornadas_4': '#c06c64',
+          'menor_cinco_anos_jornadas_5': '#c06c64',
+          'dengue_charlas_2': '#8bc34a',
+          'dengue_jornadas_2': '#8bc34a',
+          'dengue_charlas_9': '#8bc34a',
+          'dengue_jornadas_9': '#8bc34a',
+          'malaria_charlas_3': '#f5b792',
+          'chagas_charlas_2': '#f9e79f',
+          'chagas_charlas_3': '#f9e79f',
+          'chagas_charlas_4': '#f9e79f',
+          'leishmaniasis_charlas_8': '#85c1e9',
+          'leishmaniasis_charlas_9': '#85c1e9',
+          'leishmaniasis_charlas_10': '#85c1e9',
+          'vih_sida_charlas_2': '#ff66cc',
+          'vih_sida_jornadas_2': '#ff66cc',
+          'vih_sida_charlas_11': '#ff66cc',
+          'vih_sida_jornadas_11': '#ff66cc',
+          'tuberculosis_charlas_2': '#c0392b',
+          'tuberculosis_jornadas_2': '#c0392b',
+          'hipertension_arterial_charlas_4': '#af7ac5',
+          'hipertension_arterial_jornadas_4': '#af7ac5',
+          'diabetes_mellitus_charlas_11': '#2e6da4',
+          'diabetes_mellitus_jornadas_11': '#2e6da4',
+          'oncologicas_priorizadas_charlas_9': '#ffff00',
+          'oncologicas_priorizadas_jornadas_9': '#ffff00',
+          'enfermedad_renal_cronica_charlas_2': '#cd6155',
+          'enfermedad_renal_cronica_jornadas_2': '#cd6155',
+          'salud_mental_charlas_7': '#bb8fce',
+          'salud_mental_jornadas_7': '#bb8fce',
+          'grupos_no_priorizados_charlas_0': '#00b0f0',
+          'grupos_no_priorizados_charlas_1': '#00b0f0',
+          'grupos_no_priorizados_charlas_2': '#8c9632',
+          'grupos_no_priorizados_jornadas_2': '#8c9632',
+          'grupos_no_priorizados_charlas_3': '#00b0f0',
+          'grupos_no_priorizados_charlas_4': '#00b0f0',
+          'grupos_no_priorizados_charlas_5': '#00b0f0',
+          'grupos_no_priorizados_charlas_6': '#7fb3d5',
+          'grupos_no_priorizados_charlas_7': '#7fb3d5',
+          'grupos_no_priorizados_charlas_8': '#7fb3d5',
+          'grupos_no_priorizados_charlas_9': '#7fb3d5',
+          'grupos_no_priorizados_charlas_10': '#00b0f0',
+          'grupos_no_priorizados_charlas_11': '#00b0f0'
+        }
+      };
+    }
+
+    // =========================================================================
+    // ESTADO GLOBAL DE LA APLICACIÓN
+    // =========================================================================
+    let estadoApp = {
+      municipios: {},
+      coloresConsolidar: {},
+      leyendaPriorizadas: JSON.parse(JSON.stringify(LEYENDA_PRIORIZADAS_INICIAL)),
+      leyendaNoPriorizadas: JSON.parse(JSON.stringify(LEYENDA_NO_PRIORIZADAS_INICIAL))
+    };
+
+    let vistaActual = null; // null (menú) | 'CONSOLIDAR' | nombreMunicipio
+    let modoActual = 'write'; // 'write' | 'paint' | 'eraser'
+    let colorPincelActual = null;
+    let etiquetaPincelActual = 'Ninguno';
+    let pintandoArrastre = false;
+
+    function inicializarEstado() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          estadoApp.municipios = parsed.municipios || {};
+          estadoApp.coloresConsolidar = parsed.coloresConsolidar || {};
+          if (Array.isArray(parsed.leyendaPriorizadas) && parsed.leyendaPriorizadas.length === 14) {
+            estadoApp.leyendaPriorizadas = parsed.leyendaPriorizadas;
+          }
+          if (Array.isArray(parsed.leyendaNoPriorizadas) && parsed.leyendaNoPriorizadas.length === 4) {
+            estadoApp.leyendaNoPriorizadas = parsed.leyendaNoPriorizadas;
+          }
+        }
+      } catch (err) {
+        console.error('Error leyendo localStorage:', err);
+      }
+
+      LISTA_MUNICIPIOS.forEach(muni => {
+        if (!estadoApp.municipios[muni]) {
+          estadoApp.municipios[muni] = muni === 'EL PORVENIR'
+            ? crearPorvenirInicial()
+            : { valores: {}, colores: {} };
+        } else {
+          estadoApp.municipios[muni].valores = estadoApp.municipios[muni].valores || {};
+          estadoApp.municipios[muni].colores = estadoApp.municipios[muni].colores || {};
+        }
+      });
+
+      guardarEstado(false);
+    }
+
+    function guardarEstado(mostrarAviso = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(estadoApp));
+        if (mostrarAviso) mostrarAvisoTemporal('Guardado en navegador');
+      } catch (err) {
+        console.error('Error guardando en localStorage:', err);
+        mostrarAvisoTemporal('No se pudo guardar localmente');
+      }
+    }
+
+    function mostrarAvisoTemporal(msg) {
+      const el = document.getElementById('avisoBanner');
+      const txt = document.getElementById('avisoTexto');
+      if (!el || !txt) return;
+      txt.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(mostrarAvisoTemporal._timer);
+      mostrarAvisoTemporal._timer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2000);
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN Y MENÚ DE MUNICIPIOS
+    // =========================================================================
+    function poblarDropdownVistas() {
+      const select = document.getElementById('selectVistaTop');
+      let html = `<option value="MENU">-- Menú de Municipios --</option>`;
+      html += `<option value="CONSOLIDAR">CONSOLIDAR</option>`;
+      LISTA_MUNICIPIOS.forEach(m => {
+        html += `<option value="${m}">${m}</option>`;
+      });
+      select.innerHTML = html;
+      select.value = vistaActual || 'MENU';
+    }
+
+    function irAlMenu() {
+      vistaActual = null;
+      establecerModo('write');
+      document.getElementById('seccionHoja').classList.add('hidden');
+      document.getElementById('seccionMenu').classList.remove('hidden');
+      document.getElementById('btnLimpiarTop').classList.add('hidden');
+      document.getElementById('selectVistaTop').value = 'MENU';
+      renderizarMenu(document.getElementById('inputBuscarMuni').value);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function seleccionarVista(valor) {
+      if (valor === 'MENU') {
+        irAlMenu();
+        return;
+      }
+      vistaActual = valor;
+      document.getElementById('seccionMenu').classList.add('hidden');
+      document.getElementById('seccionHoja').classList.remove('hidden');
+      document.getElementById('btnLimpiarTop').classList.remove('hidden');
+      document.getElementById('selectVistaTop').value = valor;
+
+      const esConsolidar = valor === 'CONSOLIDAR';
+      document.getElementById('notaConsolidar').classList.toggle('hidden', !esConsolidar);
+      document.getElementById('etiquetaVistaActiva').textContent = esConsolidar
+        ? 'Vista: CONSOLIDAR (Suma de los 27 municipios)'
+        : `Municipio: ${valor}`;
+
+      document.getElementById('encabezadoColumnaPrincipal').innerHTML = esConsolidar
+        ? `CONSOLIDADO<br />REGIONAL<br />${ANIO_PROGRAMACION}`
+        : `PROGRAMACIÓN<br />${valor}<br />${ANIO_PROGRAMACION}`;
+
+      renderizarTablaPrincipal();
+      renderizarLeyendas();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function obtenerTotalesMunicipio(nombreMuni) {
+      const muniData = estadoApp.municipios[nombreMuni];
+      let charlas = 0;
+      let jornadas = 0;
+      if (!muniData || !muniData.valores) return { charlas, jornadas };
+
+      Object.entries(muniData.valores).forEach(([clave, arr]) => {
+        if (!Array.isArray(arr)) return;
+        const suma = arr.reduce((acc, v) => acc + (Number(v) || 0), 0);
+        if (clave.endsWith('_charlas')) charlas += suma;
+        if (clave.endsWith('_jornadas')) jornadas += suma;
+      });
+      return { charlas, jornadas };
+    }
+
+    function renderizarMenu(filtro = '') {
+      const term = filtro.trim().toLowerCase();
+      const grid = document.getElementById('gridTarjetasMunicipios');
+
+      let totalConsCharlas = 0;
+      let totalConsJornadas = 0;
+      LISTA_MUNICIPIOS.forEach(m => {
+        const t = obtenerTotalesMunicipio(m);
+        totalConsCharlas += t.charlas;
+        totalConsJornadas += t.jornadas;
+      });
+      document.getElementById('menuTotalConsolidadoCharlas').textContent = totalConsCharlas.toLocaleString();
+      document.getElementById('menuTotalConsolidadoJornadas').textContent = totalConsJornadas.toLocaleString();
+
+      const coincidencias = LISTA_MUNICIPIOS.filter(m => m.toLowerCase().includes(term));
+      if (coincidencias.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white border border-gray-300 rounded-xl p-6 text-center text-sm text-gray-500">No se encontraron municipios con ese nombre.</div>`;
+        return;
+      }
+
+      grid.innerHTML = coincidencias.map(muni => {
+        const indexNum = LISTA_MUNICIPIOS.indexOf(muni) + 1;
+        const tot = obtenerTotalesMunicipio(muni);
+        const activo = (tot.charlas + tot.jornadas) > 0;
+        return `
+          <button type="button" onclick="seleccionarVista('${muni.replace(/'/g, "\\'")}')"
+            class="text-left bg-white hover:bg-blue-50 border border-gray-300 hover:border-blue-500 rounded-xl p-3.5 transition cursor-pointer flex flex-col justify-between gap-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-semibold text-gray-400">#${indexNum}</span>
+                <div class="text-sm font-bold text-gray-900">${muni}</div>
+              </div>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${activo ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600'}">
+                ${activo ? 'Digitado' : 'Vacío'}
+              </span>
+            </div>
+            <div class="flex items-center justify-between text-xs text-gray-600 pt-2 border-t border-gray-100">
+              <span>Charlas: <strong class="text-gray-900">${tot.charlas}</strong></span>
+              <span>Jornadas: <strong class="text-gray-900">${tot.jornadas}</strong></span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // CÁLCULOS Y RENDERIZADO DE LA PLANILLA PRINCIPAL
+    // =========================================================================
+    function obtenerColoresVistaActual() {
+      if (vistaActual === 'CONSOLIDAR') {
+        return estadoApp.coloresConsolidar;
+      }
+      return estadoApp.municipios[vistaActual].colores;
+    }
+
+    function obtenerValoresFila(claveFila) {
+      if (vistaActual === 'CONSOLIDAR') {
+        const sumaMeses = new Array(12).fill(0);
+        LISTA_MUNICIPIOS.forEach(muni => {
+          const arr = estadoApp.municipios[muni]?.valores?.[claveFila];
+          if (Array.isArray(arr)) {
+            for (let i = 0; i < 12; i++) {
+              sumaMeses[i] += Number(arr[i]) || 0;
+            }
+          }
+        });
+        return sumaMeses;
+      }
+      return estadoApp.municipios[vistaActual].valores[claveFila] || new Array(12).fill('');
+    }
+
+    function calcularContrasteTexto(hex) {
+      if (!hex || hex === '#ffffff' || hex === '#ffff00' || hex === '#f9e79f' || hex === '#f2f3f4') {
+        return '#111827';
+      }
+      const limpio = hex.replace('#', '');
+      if (limpio.length !== 6) return '#111827';
+      const r = parseInt(limpio.slice(0, 2), 16);
+      const g = parseInt(limpio.slice(2, 4), 16);
+      const b = parseInt(limpio.slice(4, 6), 16);
+      const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
+      return yiq < 120 ? '#ffffff' : '#111827';
+    }
+
+    function renderizarTablaPrincipal() {
+      const tbody = document.getElementById('cuerpoTablaPrincipal');
+      const esConsolidar = vistaActual === 'CONSOLIDAR';
+      const coloresMap = obtenerColoresVistaActual();
+      let html = '';
+
+      function construirBloques(bloques) {
+        bloques.forEach(bloque => {
+          const idTemaCell = `tema_${bloque.id}`;
+          const colorTema = coloresMap[idTemaCell] || '';
+          const estiloTema = colorTema ? `style="background-color:${colorTema}; color:${calcularContrasteTexto(colorTema)};"` : '';
+
+          html += `
+            <tr>
+              <td colspan="14" class="tema-subHeader" data-paint-id="${idTemaCell}" ${estiloTema}
+                onmousedown="iniciarPintarCelda('${idTemaCell}', this, event)"
+                onmouseenter="arrastrarPintarCelda('${idTemaCell}', this)">
+                ${bloque.titulo}
+              </td>
+            </tr>
+          `;
+
+          const subfilas = [
+            { tipo: 'charlas', etiqueta: 'Charlas' },
+            { tipo: 'jornadas', etiqueta: 'Jornadas' }
+          ];
+
+          subfilas.forEach(sub => {
+            const claveFila = `${bloque.id}_${sub.tipo}`;
+            const valores = obtenerValoresFila(claveFila);
+            let totalFila = 0;
+
+            const idLabelCell = `lbl_${claveFila}`;
+            const colorLabel = coloresMap[idLabelCell] || '';
+            const estiloLabel = colorLabel ? `style="background-color:${colorLabel}; color:${calcularContrasteTexto(colorLabel)};"` : '';
+
+            let celdasMesHtml = '';
+            for (let m = 0; m < 12; m++) {
+              const rawVal = valores[m];
+              const numVal = (rawVal === '' || rawVal === null || rawVal === undefined) ? 0 : Number(rawVal);
+              totalFila += numVal;
+
+              const cellPaintId = `${claveFila}_${m}`;
+              const bgHex = coloresMap[cellPaintId] || '';
+              const fgHex = bgHex ? calcularContrasteTexto(bgHex) : '#111827';
+              const valorMostrado = esConsolidar
+                ? numVal
+                : ((rawVal === '' || rawVal === null || rawVal === undefined) ? '' : rawVal);
+
+              celdasMesHtml += `
+                <td class="paintable-cell" data-paint-id="${cellPaintId}"
+                  style="${bgHex ? `background-color:${bgHex}; color:${fgHex};` : ''}"
+                  onmousedown="iniciarPintarCelda('${cellPaintId}', this, event)"
+                  onmouseenter="arrastrarPintarCelda('${cellPaintId}', this)">
+                  <input type="number" min="0" step="1" class="cell-input"
+                    value="${valorMostrado}"
+                    ${esConsolidar ? 'readonly' : ''}
+                    style="color:${fgHex}; font-weight:${bgHex ? '700' : '400'};"
+                    oninput="alCambiarValorMes('${claveFila}', ${m}, this.value)"
+                    ondblclick="habilitarEdicionRapida(this)" />
+                </td>
+              `;
+            }
+
+            const idTotalCell = `totcell_${claveFila}`;
+            const colorTotal = coloresMap[idTotalCell] || '';
+            const estiloTotal = colorTotal ? `style="background-color:${colorTotal}; color:${calcularContrasteTexto(colorTotal)};"` : '';
+
+            html += `
+              <tr>
+                <td class="tipo-label" data-paint-id="${idLabelCell}" ${estiloLabel}
+                  onmousedown="iniciarPintarCelda('${idLabelCell}', this, event)"
+                  onmouseenter="arrastrarPintarCelda('${idLabelCell}', this)">
+                  ${sub.etiqueta}
+                </td>
+                ${celdasMesHtml}
+                <td class="total-col-cell" id="total_${claveFila}" data-paint-id="${idTotalCell}" ${estiloTotal}
+                  onmousedown="iniciarPintarCelda('${idTotalCell}', this, event)"
+                  onmouseenter="arrastrarPintarCelda('${idTotalCell}', this)">
+                  ${totalFila}
+                </td>
+              </tr>
+            `;
+          });
+        });
+      }
+
+      // Banner 1: Productos Trazadores de promoción priorizadas
+      const idBannerPrio = 'banner_priorizadas';
+      const colBannerPrio = coloresMap[idBannerPrio] || '';
+      html += `
+        <tr>
+          <td colspan="14" class="banner-priorizadas" data-paint-id="${idBannerPrio}"
+            ${colBannerPrio ? `style="background-color:${colBannerPrio}; color:${calcularContrasteTexto(colBannerPrio)};"` : ''}
+            onmousedown="iniciarPintarCelda('${idBannerPrio}', this, event)"
+            onmouseenter="arrastrarPintarCelda('${idBannerPrio}', this)">
+            Productos Trazadores de promoción priorizadas
+          </td>
+        </tr>
+      `;
+      construirBloques(BLOQUES_PRIORIZADAS);
+
+      // Banner 2: Productos Trazadores de promoción de grupos y enfermedades no priorizadas
+      const idBannerNoPrio = 'banner_no_priorizadas';
+      const colBannerNoPrio = coloresMap[idBannerNoPrio] || '';
+      html += `
+        <tr>
+          <td colspan="14" class="banner-no-priorizadas" data-paint-id="${idBannerNoPrio}"
+            ${colBannerNoPrio ? `style="background-color:${colBannerNoPrio}; color:${calcularContrasteTexto(colBannerNoPrio)};"` : ''}
+            onmousedown="iniciarPintarCelda('${idBannerNoPrio}', this, event)"
+            onmouseenter="arrastrarPintarCelda('${idBannerNoPrio}', this)">
+            Productos Trazadores de promoción de grupos y enfermedades no priorizadas
+          </td>
+        </tr>
+      `;
+      construirBloques(BLOQUES_NO_PRIORIZADAS);
+
+      tbody.innerHTML = html;
+    }
+
+    function alCambiarValorMes(claveFila, indiceMes, valorStr) {
+      if (!vistaActual || vistaActual === 'CONSOLIDAR') return;
+      const muniObj = estadoApp.municipios[vistaActual];
+      if (!Array.isArray(muniObj.valores[claveFila])) {
+        muniObj.valores[claveFila] = new Array(12).fill('');
+      }
+
+      if (valorStr === '') {
+        muniObj.valores[claveFila][indiceMes] = '';
+      } else {
+        const n = parseInt(valorStr, 10);
+        muniObj.valores[claveFila][indiceMes] = isNaN(n) || n < 0 ? 0 : n;
+      }
+
+      const totalActual = muniObj.valores[claveFila].reduce((acc, val) => acc + (Number(val) || 0), 0);
+      const elTotal = document.getElementById(`total_${claveFila}`);
+      if (elTotal) elTotal.textContent = totalActual;
+
+      guardarEstado(false);
+    }
+
+    // Doble clic en cualquier celda numérica permite editar al instante incluso en Modo Pintar
+    function habilitarEdicionRapida(inputEl) {
+      if (vistaActual === 'CONSOLIDAR') return;
+      establecerModo('write');
+      inputEl.focus();
+      inputEl.select();
+    }
+
+    // =========================================================================
+    // MODO ESCRIBIR / MODO PINTAR / BORRADOR Y LEYENDA INFERIOR
+    // =========================================================================
+    function actualizarIndicadorPincel() {
+      const muestra = document.getElementById('indicadorColorActivo');
+      const texto = document.getElementById('textoColorActivo');
+
+      if (modoActual === 'write') {
+        muestra.style.backgroundColor = 'transparent';
+        texto.textContent = 'Modo Escribir';
+      } else if (modoActual === 'eraser') {
+        muestra.style.backgroundColor = '#ffffff';
+        texto.textContent = 'Borrador (Quitar color)';
+      } else {
+        muestra.style.backgroundColor = colorPincelActual || '#ffffff';
+        texto.textContent = etiquetaPincelActual;
+      }
+    }
+
+    function establecerModo(nuevoModo) {
+      modoActual = nuevoModo;
+      document.body.classList.remove('mode-write', 'mode-paint');
+      document.body.classList.add(nuevoModo === 'write' ? 'mode-write' : 'mode-paint');
+
+      const btnWrite = document.getElementById('btnModoEscribir');
+      const btnPaint = document.getElementById('btnModoPintar');
+      const btnEraser = document.getElementById('btnBorrador');
+
+      btnWrite.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition cursor-pointer ' +
+        (nuevoModo === 'write' ? 'bg-blue-600 text-white border-blue-700' : 'bg-white text-gray-800 border-gray-300 hover:bg-gray-50');
+
+      btnPaint.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition cursor-pointer ' +
+        (nuevoModo === 'paint' ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-white text-gray-800 border-gray-300 hover:bg-gray-50');
+
+      btnEraser.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition cursor-pointer ' +
+        (nuevoModo === 'eraser' ? 'bg-gray-800 text-white border-gray-900' : 'bg-white text-gray-800 border-gray-300 hover:bg-gray-50');
+
+      actualizarIndicadorPincel();
+    }
+
+    function seleccionarColorLeyenda(hex, nombre) {
+      colorPincelActual = hex;
+      etiquetaPincelActual = nombre;
+      establecerModo('paint');
+    }
+
+    function activarBorrador() {
+      colorPincelActual = null;
+      etiquetaPincelActual = 'Borrador';
+      establecerModo('eraser');
+    }
+
+    function iniciarPintarCelda(paintId, tdEl, evento) {
+      if (!vistaActual) return;
+      if (modoActual === 'write') return;
+      evento.preventDefault();
+      pintandoArrastre = true;
+      aplicarPincelACelda(paintId, tdEl);
+    }
+
+    function arrastrarPintarCelda(paintId, tdEl) {
+      if (!pintandoArrastre || !vistaActual || modoActual === 'write') return;
+      aplicarPincelACelda(paintId, tdEl);
+    }
+
+    window.addEventListener('mouseup', () => {
+      if (pintandoArrastre) {
+        pintandoArrastre = false;
+        guardarEstado(false);
+      }
+    });
+
+    function aplicarPincelACelda(paintId, tdEl) {
+      const coloresMap = obtenerColoresVistaActual();
+      const inputInside = tdEl.querySelector('input');
+
+      if (modoActual === 'eraser') {
+        delete coloresMap[paintId];
+        tdEl.style.backgroundColor = '';
+        tdEl.style.color = '';
+        if (inputInside) {
+          inputInside.style.color = '#111827';
+          inputInside.style.fontWeight = '400';
+        }
+        return;
+      }
+
+      if (modoActual === 'paint' && colorPincelActual) {
+        const fg = calcularContrasteTexto(colorPincelActual);
+        coloresMap[paintId] = colorPincelActual;
+        tdEl.style.backgroundColor = colorPincelActual;
+        tdEl.style.color = fg;
+        if (inputInside) {
+          inputInside.style.color = fg;
+          inputInside.style.fontWeight = '700';
+        }
+      }
+    }
+
+    function renderizarLeyendas() {
+      const tbodyPrio = document.getElementById('tbodyLeyendaPriorizadas');
+      const listaPrio = estadoApp.leyendaPriorizadas;
+      let htmlPrio = '';
+
+      for (let fila = 0; fila < 7; fila++) {
+        const idxIzq = fila;
+        const idxDer = fila + 7;
+        const itemIzq = listaPrio[idxIzq];
+        const itemDer = listaPrio[idxDer];
+
+        htmlPrio += `
+          <tr>
+            <td class="swatch-cell">
+              <div class="swatch-control" style="background-color:${itemIzq.color};"
+                onclick="seleccionarColorLeyenda('${itemIzq.color}', '${itemIzq.nombre.replace(/'/g, "\\'")}')">
+                <span class="text-[10px] font-bold" style="color:${calcularContrasteTexto(itemIzq.color)};">Pintar</span>
+                <input type="color" class="color-picker-mini" value="${itemIzq.color}"
+                  title="Cambiar color de ${itemIzq.nombre}"
+                  onclick="event.stopPropagation()"
+                  onchange="actualizarColorDeLeyenda('PRIORIZADAS', ${idxIzq}, this.value)" />
+              </div>
+            </td>
+            <td class="font-semibold cursor-pointer hover:bg-gray-50"
+              onclick="seleccionarColorLeyenda('${itemIzq.color}', '${itemIzq.nombre.replace(/'/g, "\\'")}')">
+              ${itemIzq.nombre}
+            </td>
+
+            <td class="swatch-cell">
+              <div class="swatch-control" style="background-color:${itemDer.color};"
+                onclick="seleccionarColorLeyenda('${itemDer.color}', '${itemDer.nombre.replace(/'/g, "\\'")}')">
+                <span class="text-[10px] font-bold" style="color:${calcularContrasteTexto(itemDer.color)};">Pintar</span>
+                <input type="color" class="color-picker-mini" value="${itemDer.color}"
+                  title="Cambiar color de ${itemDer.nombre}"
+                  onclick="event.stopPropagation()"
+                  onchange="actualizarColorDeLeyenda('PRIORIZADAS', ${idxDer}, this.value)" />
+              </div>
+            </td>
+            <td class="font-semibold cursor-pointer hover:bg-gray-50"
+              onclick="seleccionarColorLeyenda('${itemDer.color}', '${itemDer.nombre.replace(/'/g, "\\'")}')">
+              ${itemDer.nombre}
+            </td>
+          </tr>
+        `;
+      }
+      tbodyPrio.innerHTML = htmlPrio;
+
+      const tbodyNoPrio = document.getElementById('tbodyLeyendaNoPriorizadas');
+      tbodyNoPrio.innerHTML = estadoApp.leyendaNoPriorizadas.map((item, idx) => `
+        <tr>
+          <td class="swatch-cell">
+            <div class="swatch-control" style="background-color:${item.color};"
+              onclick="seleccionarColorLeyenda('${item.color}', '${item.nombre.replace(/'/g, "\\'")}')">
+              <span class="text-[10px] font-bold" style="color:${calcularContrasteTexto(item.color)};">Pintar</span>
+              <input type="color" class="color-picker-mini" value="${item.color}"
+                title="Cambiar color de ${item.nombre}"
+                onclick="event.stopPropagation()"
+                onchange="actualizarColorDeLeyenda('NO_PRIORIZADAS', ${idx}, this.value)" />
+            </div>
+          </td>
+          <td class="font-semibold cursor-pointer hover:bg-gray-50"
+            onclick="seleccionarColorLeyenda('${item.color}', '${item.nombre.replace(/'/g, "\\'")}')">
+            ${item.nombre}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function actualizarColorDeLeyenda(grupo, indice, nuevoHex) {
+      if (grupo === 'PRIORIZADAS') {
+        const item = estadoApp.leyendaPriorizadas[indice];
+        item.color = nuevoHex;
+        renderizarLeyendas();
+        seleccionarColorLeyenda(nuevoHex, item.nombre);
+      } else {
+        const item = estadoApp.leyendaNoPriorizadas[indice];
+        item.color = nuevoHex;
+        renderizarLeyendas();
+        seleccionarColorLeyenda(nuevoHex, item.nombre);
+      }
+      guardarEstado();
+    }
+
+    function restaurarColoresPredeterminados() {
+      estadoApp.leyendaPriorizadas = JSON.parse(JSON.stringify(LEYENDA_PRIORIZADAS_INICIAL));
+      estadoApp.leyendaNoPriorizadas = JSON.parse(JSON.stringify(LEYENDA_NO_PRIORIZADAS_INICIAL));
+      guardarEstado();
+      renderizarLeyendas();
+      mostrarAvisoTemporal('Leyenda restaurada a colores originales');
+    }
+
+    // =========================================================================
+    // LIMPIAR, RESPALDAR JSON, RESTAURAR JSON Y EXPORTAR EXCEL
+    // =========================================================================
+    function solicitarLimpiarVistaActual() {
+      if (!vistaActual) return;
+      const msgEl = document.getElementById('textoConfirmarLimpiar');
+      msgEl.textContent = vistaActual === 'CONSOLIDAR'
+        ? 'Se quitarán todos los colores pintados manualmente en la vista CONSOLIDAR.'
+        : `Se borrarán todos los números y colores pintados de ${vistaActual}.`;
+      const modal = document.getElementById('modalConfirmarLimpiar');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function cerrarModalLimpiar() {
+      const modal = document.getElementById('modalConfirmarLimpiar');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmarLimpiezaEjecutar() {
+      if (!vistaActual) return;
+      if (vistaActual === 'CONSOLIDAR') {
+        estadoApp.coloresConsolidar = {};
+      } else {
+        estadoApp.municipios[vistaActual] = { valores: {}, colores: {} };
+      }
+      guardarEstado();
+      renderizarTablaPrincipal();
+      cerrarModalLimpiar();
+      mostrarAvisoTemporal('Datos y colores limpiados');
+    }
+
+    function respaldarJSON() {
+      try {
+        const contenido = JSON.stringify(estadoApp, null, 2);
+        const blob = new Blob([contenido], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const enlace = document.createElement('a');
+        enlace.href = url;
+        enlace.download = `Respaldo_Metas_Fisicas_RSFM_${ANIO_PROGRAMACION}.json`;
+        document.body.appendChild(enlace);
+        enlace.click();
+        document.body.removeChild(enlace);
+        URL.revokeObjectURL(url);
+        mostrarAvisoTemporal('Respaldo JSON descargado');
+      } catch (err) {
+        console.error('Error al respaldar JSON:', err);
+        mostrarAvisoTemporal('Error al generar respaldo JSON');
+      }
+    }
+
+    function restaurarJSON(evento) {
+      const archivo = evento.target.files && evento.target.files[0];
+      if (!archivo) return;
+      const lector = new FileReader();
+      lector.onload = function(e) {
+        try {
+          const datosCargados = JSON.parse(e.target.result);
+          if (!datosCargados || typeof datosCargados !== 'object' || !datosCargados.municipios) {
+            mostrarAvisoTemporal('Archivo JSON inválido');
+            return;
+          }
+          estadoApp.municipios = datosCargados.municipios;
+          estadoApp.coloresConsolidar = datosCargados.coloresConsolidar || {};
+          if (Array.isArray(datosCargados.leyendaPriorizadas) && datosCargados.leyendaPriorizadas.length === 14) {
+            estadoApp.leyendaPriorizadas = datosCargados.leyendaPriorizadas;
+          }
+          if (Array.isArray(datosCargados.leyendaNoPriorizadas) && datosCargados.leyendaNoPriorizadas.length === 4) {
+            estadoApp.leyendaNoPriorizadas = datosCargados.leyendaNoPriorizadas;
+          }
+          LISTA_MUNICIPIOS.forEach(m => {
+            if (!estadoApp.municipios[m]) {
+              estadoApp.municipios[m] = { valores: {}, colores: {} };
+            }
+          });
+          guardarEstado(false);
+          if (vistaActual) {
+            seleccionarVista(vistaActual);
+          } else {
+            renderizarMenu(document.getElementById('inputBuscarMuni').value);
+          }
+          mostrarAvisoTemporal('Respaldo JSON restaurado');
+        } catch (err) {
+          console.error('Error restaurando JSON:', err);
+          mostrarAvisoTemporal('Error al leer el archivo JSON');
+        }
+      };
+      lector.readAsText(archivo);
+      evento.target.value = '';
+    }
+
+    function exportarExcel() {
+      const objetivo = vistaActual || 'CONSOLIDAR';
+      const esConsolidar = objetivo === 'CONSOLIDAR';
+      const coloresMap = esConsolidar
+        ? estadoApp.coloresConsolidar
+        : estadoApp.municipios[objetivo].colores;
+
+      let filasHtml = '';
+
+      function agregarBloquesExcel(bloques) {
+        bloques.forEach(bloque => {
+          const colTema = coloresMap[`tema_${bloque.id}`] || '#DCFCE7';
+          filasHtml += `<tr><td colspan="14" style="background-color:${colTema}; font-weight:bold; text-align:center; border:1px solid #9ca3af;">${bloque.titulo}</td></tr>`;
+
+          ['charlas', 'jornadas'].forEach(tipo => {
+            const etiqueta = tipo === 'charlas' ? 'Charlas' : 'Jornadas';
+            const claveFila = `${bloque.id}_${tipo}`;
+            const valores = obtenerValoresFila(claveFila);
+            let total = 0;
+
+            const colLbl = coloresMap[`lbl_${claveFila}`] || '#FFFFFF';
+            let colsMes = '';
+
+            for (let m = 0; m < 12; m++) {
+              const v = Number(valores[m]) || 0;
+              total += v;
+              const colCelda = coloresMap[`${claveFila}_${m}`] || '#FFFFFF';
+              colsMes += `<td style="background-color:${colCelda}; text-align:right; border:1px solid #9ca3af;">${v}</td>`;
+            }
+
+            const colTot = coloresMap[`totcell_${claveFila}`] || '#F9FAFB';
+            filasHtml += `
+              <tr>
+                <td style="background-color:${colLbl}; border:1px solid #9ca3af;">${etiqueta}</td>
+                ${colsMes}
+                <td style="background-color:${colTot}; font-weight:bold; text-align:right; border:1px solid #9ca3af;">${total}</td>
+              </tr>
+            `;
+          });
+        });
+      }
+
+      const colBanPrio = coloresMap['banner_priorizadas'] || '#FEF08A';
+      filasHtml += `<tr><td colspan="14" style="background-color:${colBanPrio}; font-weight:bold; text-align:center; border:1px solid #9ca3af;">Productos Trazadores de promoción priorizadas</td></tr>`;
+      agregarBloquesExcel(BLOQUES_PRIORIZADAS);
+
+      const colBanNoPrio = coloresMap['banner_no_priorizadas'] || '#FDE047';
+      filasHtml += `<tr><td colspan="14" style="background-color:${colBanNoPrio}; font-weight:bold; text-align:center; border:1px solid #9ca3af;">Productos Trazadores de promoción de grupos y enfermedades no priorizadas</td></tr>`;
+      agregarBloquesExcel(BLOQUES_NO_PRIORIZADAS);
+
+      const tituloHoja = esConsolidar
+        ? `CONSOLIDADO REGIONAL ${ANIO_PROGRAMACION}`
+        : `PROGRAMACIÓN ${objetivo} ${ANIO_PROGRAMACION}`;
+
+      const docExcel = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="UTF-8" /></head>
+        <body>
+          <table style="border-collapse:collapse; font-family:Calibri, Arial, sans-serif; font-size:11pt;">
+            <tr><th colspan="14" style="font-size:13pt; text-align:center; border:1px solid #9ca3af;">REGIÓN SANITARIA FRANCISCO MORAZÁN</th></tr>
+            <tr><th colspan="14" style="font-size:12pt; text-align:center; border:1px solid #9ca3af;">UNIDAD DE COMUNICACIÓN SOCIAL</th></tr>
+            <tr>
+              <th style="background-color:#F8FAFC; border:1px solid #9ca3af;">${tituloHoja}</th>
+              ${MESES.map(m => `<th style="background-color:#F8FAFC; border:1px solid #9ca3af;">${m}</th>`).join('')}
+              <th style="background-color:#F8FAFC; border:1px solid #9ca3af;">TOTAL</th>
+            </tr>
+            ${filasHtml}
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob([docExcel], { type: 'application/vnd.ms-excel;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Metas_Fisicas_${objetivo.replace(/\s+/g, '_')}_${ANIO_PROGRAMACION}.xls`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      mostrarAvisoTemporal(`Exportado a Excel: ${objetivo}`);
+    }
+
+    // =========================================================================
+    // ARRANQUE INICIAL
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      inicializarEstado();
+      poblarDropdownVistas();
+      renderizarMenu();
+      actualizarIndicadorPincel();
+    });
+  </script>
+</body>
+</html>
